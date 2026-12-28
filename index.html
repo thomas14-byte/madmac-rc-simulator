@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MadMac RC Flight Simulator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;color:white}
+#ui{position:absolute;top:12px;left:12px;z-index:2}
+#ui h2{margin:0 0 8px;text-shadow:1px 2px 4px #333}
+#info{background:#0009;padding:10px;border-radius:8px;font-size:14px}
+#controls{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;z-index:3;pointer-events:none}
+.pad{display:grid;grid-template-columns:55px 55px 55px;grid-template-rows:55px 55px 55px;gap:5px;pointer-events:auto}
+button{background:#17212dcc;color:white;border:2px solid #ffffff99;border-radius:12px;font-size:20px;touch-action:none}
+button:active{background:#4385bb}
+.up{grid-column:2}.left{grid-column:1;grid-row:2}.right{grid-column:3;grid-row:2}.down{grid-column:2;grid-row:3}
+#throttle{width:130px;accent-color:#fff}
+#help{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:12px;text-shadow:1px 1px 3px #000;white-space:nowrap}
+@media(min-width:800px){#controls{opacity:.75}.pad{transform:scale(.85)}}
+</style>
+</head>
+<body>
+<div id="ui">
+<h2>✈ MadMac RC Simulator</h2>
+<div id="info">
+Plane: <select id="plane">
+<option value="trainer">Foam Trainer</option>
+<option value="aerobat">3D Aerobatic</option>
+<option value="jet">Sport Jet</option>
+</select><br><br>
+Speed: <span id="speed">0</span> km/h<br>
+Height: <span id="height">0</span> m<br>
+Throttle: <span id="power">0</span>%
+</div>
+</div>
+
+<div id="controls">
+<div class="pad">
+<button class="up" data-key="w">▲</button>
+<button class="left" data-key="a">◀</button>
+<button class="right" data-key="d">▶</button>
+<button class="down" data-key="s">▼</button>
+</div>
+<div style="pointer-events:auto;text-align:center">
+<button id="throttleUp">THROTTLE +</button><br><br>
+<button id="throttleDown">THROTTLE −</button>
+</div>
+</div>
+<div id="help">PC: W/S pitch · A/D roll · ↑/↓ throttle · R reset</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);
+scene.fog=new THREE.Fog(0x87ceeb,180,650);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1200);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x526b38,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-80,130,60);scene.add(sun);
+
+const grass=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),new THREE.MeshLambertMaterial({color:0x47863b}));
+grass.rotation.x=-Math.PI/2;grass.position.y=-1;scene.add(grass);
+
+const runway=new THREE.Mesh(new THREE.BoxGeometry(18,.15,260),new THREE.MeshLambertMaterial({color:0x777777}));
+runway.position.set(0,-.85,0);scene.add(runway);
+for(let z=-120;z<130;z+=20){
+ const line=new THREE.Mesh(new THREE.BoxGeometry(.5,.17,9),new THREE.MeshBasicMaterial({color:0xffffff}));
+ line.position.set(0,-.75,z);scene.add(line);
+}
+
+for(let i=0;i<90;i++){
+ const x=(Math.random()-.5)*500,z=(Math.random()-.5)*500;
+ if(Math.abs(x)<18&&Math.abs(z)<140)continue;
+ const tree=new THREE.Group();
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.5,.8,5,6),new THREE.MeshLambertMaterial({color:0x70452b}));
+ trunk.position.y=2;tree.add(trunk);
+ const leaves=new THREE.Mesh(new THREE.ConeGeometry(4,12,7),new THREE.MeshLambertMaterial({color:0x175b29}));
+ leaves.position.y=9;tree.add(leaves);tree.position.set(x,0,z);scene.add(tree);
+}
+
+let plane=new THREE.Group();
+let speed=0,throttle=0,pitch=0,roll=0,yaw=0;
+let keys={};
+
+function buildPlane(type){
+ if(plane)scene.remove(plane);
+ plane=new THREE.Group();
+ const colour=type==='aerobat'?0xff3322:type==='jet'?0xdddddd:0xffcc22;
+ const mat=new THREE.MeshLambertMaterial({color:colour});
+ const dark=new THREE.MeshLambertMaterial({color:0x333333});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(.8,.65,7),mat);
+ plane.add(body);
+ const wing=new THREE.Mesh(new THREE.BoxGeometry(type==='jet'?9:11,.18,1.8),mat);
+ wing.position.z=.3;plane.add(wing);
+ const tail=new THREE.Mesh(new THREE.BoxGeometry(4,.14,1),mat);
+ tail.position.set(0,.1,2.8);plane.add(tail);
+ const fin=new THREE.Mesh(new THREE.BoxGeometry(.15,1.5,1.5),mat);
+ fin.position.set(0,.8,2.8);plane.add(fin);
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.42,1.2,12),dark);
+ nose.rotation.x=-Math.PI/2;nose.position.z=-4;plane.add(nose);
+ const prop=new THREE.Mesh(new THREE.BoxGeometry(.12,2.6,.12),dark);
+ prop.position.z=-4.6;plane.add(prop);plane.userData.prop=prop;
+ plane.position.set(0,8,80);scene.add(plane);
+}
+buildPlane('trainer');
+
+document.getElementById('plane').onchange=e=>buildPlane(e.target.value);
+function reset(){plane.position.set(0,8,80);pitch=roll=yaw=0;speed=0;throttle=0}
+function press(k,v){keys[k]=v}
+addEventListener('keydown',e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.key==='ArrowUp')keys.up=true;
+ if(e.key==='ArrowDown')keys.down=true;
+ if(e.key.toLowerCase()==='r')reset();
+});
+addEventListener('keyup',e=>{
+ keys[e.key.toLowerCase()]=false;
+ if(e.key==='ArrowUp')keys.up=false;
+ if(e.key==='ArrowDown')keys.down=false;
+});
+document.querySelectorAll('[data-key]').forEach(b=>{
+ const k=b.dataset.key;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();press(k,true)});
+ b.addEventListener('pointerup',()=>press(k,false));
+ b.addEventListener('pointerleave',()=>press(k,false));
+ b.addEventListener('pointercancel',()=>press(k,false));
+});
+function holdButton(id,k){
+ const b=document.getElementById(id);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));
+}
+holdButton('throttleUp','up');holdButton('throttleDown','down');
+
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ if(keys.up)throttle=Math.min(100,throttle+35*dt);
+ if(keys.down)throttle=Math.max(0,throttle-35*dt);
+ if(keys.w)pitch=Math.min(.65,pitch+1.1*dt);
+ if(keys.s)pitch=Math.max(-.65,pitch-1.1*dt);
+ if(!keys.w&&!keys.s)pitch*=Math.pow(.3,dt);
+ if(keys.a)roll=Math.min(.9,roll+1.5*dt);
+ if(keys.d)roll=Math.max(-.9,roll-1.5*dt);
+ if(!keys.a&&!keys.d)roll*=Math.pow(.35,dt);
+
+ speed+=(throttle/100*48-speed)*dt*.7;
+ yaw-=Math.sin(roll)*speed*.006*dt*5;
+ plane.rotation.order='YXZ';
+ plane.rotation.set(pitch, yaw, roll);
+ const forward=new THREE.Vector3(0,0,-1).applyQuaternion(plane.quaternion);
+ plane.position.addScaledVector(forward,speed*dt);
+ plane.position.y+=Math.sin(pitch)*speed*dt*.55;
+ plane.position.y+=(throttle/100-.35)*speed*dt*.035;
+ plane.position.y=Math.max(1,Math.min(180,plane.position.y));
+ plane.userData.prop.rotation.z+=speed*dt*2;
+
+ const behind=new THREE.Vector3(0,5,15).applyQuaternion(plane.quaternion);
+ const target=plane.position.clone().add(behind);
+ camera.position.lerp(target,Math.min(1,dt*3));
+ camera.lookAt(plane.position.clone().addScaledVector(forward,12));
+
+ document.getElementById('speed').textContent=Math.round(speed*3.6);
+ document.getElementById('height').textContent=Math.round(plane.position.y);
+ document.getElementById('power').textContent=Math.round(throttle);
+ renderer.render(scene,camera);
+}
+animate();
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
