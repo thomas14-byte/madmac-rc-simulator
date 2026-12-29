@@ -133,6 +133,14 @@ far([[-1531,14],[-1447,499]],45,10);
 // paddock trees, horizon treelines and farm sheds out to 2 km
 for(let c=0;c<170;c++){const a=R(0,6.283),d=R(420,1950),x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.abs(z)<70&&Math.abs(x)<450)continue;far([[x-20,z],[x+20,z+R(-20,20)]],c%3?4:9,18)}
 for(let i=0;i<64;i++){const a=i/64*6.283,b=(i+1)/64*6.283,d=1500+R(-80,80);far([[Math.cos(a)*d,Math.sin(a)*d],[Math.cos(b)*d,Math.sin(b)*d]],9,20)}
+// trees traced from the wide map, given in screenshot pixels
+{const W=(px,py)=>{const x=px-748,y=py-942;return[8+(.21*x-.977*y)*1.38,33+(.977*x+.21*y)*1.38]};
+function one(px,py){const[x,z]=W(px,py);if(Math.abs(z)<60&&x>-200&&x<460||Math.abs(x-441+.383*z)<14||Math.abs(z+306+.081*x)<9)return;
+const h=R(6,12),s=R(3,5.5);trunks.push([x,h/2,z,1.8,h]);leaves[0|R(0,3)].push([x,h,z,s,R(3,5)],[x+R(-3,3),h*.65,z+R(-3,3),s*.8,R(2.5,4)],[x+R(-4,4),1.2,z+R(-4,4),R(1.5,3),R(1,2)])}
+for(const[px,py,rad,n]of[[650,400,90,45],[850,450,120,60],[1000,560,120,80],[1100,700,80,50],[300,500,70,25],[150,500,60,40],[170,930,60,80],[130,870,45,35],[80,800,50,30],[260,1135,35,30],[270,830,60,20],[300,1480,25,8],[330,1750,30,10],[40,1450,45,40],[40,1800,60,60],[80,2000,80,60],[540,2080,70,60],[1110,950,55,55],[1135,1230,55,40],[1060,1480,40,22],[1140,1650,50,30]])
+for(let i=0;i<n;i++){const a=R(0,6.283),d=Math.sqrt(Math.random())*rad;one(px+Math.cos(a)*d,py+Math.sin(a)*d)}
+for(const[pts,sp,n]of[[[[0,1300],[75,1320],[110,1420],[140,1560],[110,1700],[150,1880],[240,2000],[340,2100]],30,45],[[[840,700],[820,770],[835,850],[800,960],[760,1075]],10,22],[[[720,1140],[745,1250],[785,1320],[840,1450],[890,1580],[890,1640]],10,24],[[[865,1700],[860,1900],[880,2100]],11,28],[[[500,2030],[860,2050]],10,60],[[[600,470],[800,610],[1000,750],[1185,870]],14,35]])
+for(let i=1;i<pts.length;i++)for(let j=0;j<n;j++){const[a,b]=pts[i-1],[c,d]=pts[i],f=j/n;one(a+(c-a)*f+R(-sp,sp),b+(d-b)*f+R(-sp,sp))}}
 // scattered clumps behind the train line
 for(const[x,z]of[[44,-861],[204,-647],[-109,-785],[-385,-558],[330,-520],[120,-470]])far([[x-30,z],[x+30,z-10]],22,25);
 for(let i=0;i<90;i++){const x=R(-700,700);tree(x,-306-.081*x-R(30,150),R(6,12))}
@@ -155,8 +163,9 @@ inst(tuft(),0xa8965a,tufts);
 for(let i=0;i<26;i++){const a=i/26*6.283;add(new T.SphereGeometry(R(130,220),16,8),M(0x6d7f68),Math.cos(a)*1750,-90,Math.sin(a)*1750,sc,false).scale.y=R(.4,.7)}
 // sky, clouds
 const sky=add(new T.SphereGeometry(1800,24,16),new T.ShaderMaterial({uniforms:{t:{value:new T.Color(1,1,1)}},side:1,vertexShader:'varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 t;varying float h;void main(){gl_FragColor=vec4(mix(vec3(.77,.85,.9),vec3(.22,.48,.82),pow(max(h,0.),.6))*t,1.);}'}),0,0,0,sc,false);
-const cm=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,fog:false,depthWrite:false});
-for(let i=0;i<14;i++){const x=R(-900,900),z=R(-900,900),y=R(220,340);for(let j=0;j<8;j++)add(new T.SphereGeometry(R(20,45),10,8),cm,x+R(-70,70),y+R(-8,8),z+R(-35,35),sc,false).scale.y=.35}
+const cc=document.createElement('canvas');cc.width=cc.height=128;{const g=cc.getContext('2d'),q=g.createRadialGradient(64,64,4,64,64,62);q.addColorStop(0,'rgba(255,255,255,.85)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,128,128)}
+const cm=new T.SpriteMaterial({map:new T.CanvasTexture(cc),fog:false,depthWrite:false,opacity:.55});
+for(let i=0;i<60;i++){const a=R(0,6.283),d=R(200,1400),y=R(200,340);for(let j=0;j<9;j++){const o=new T.Sprite(cm);o.position.set(Math.cos(a)*d+R(-110,110),y+R(-14,14),Math.sin(a)*d+R(-60,60));o.scale.set(R(90,200),R(40,80),1);sc.add(o)}}
 // aircraft: nose points -z
 const P=(c,s=60)=>new T.MeshPhongMaterial({color:c,shininess:s});
 function foil(chord,span,m,x,y,z,p){const s=new T.Shape();s.moveTo(0,0);s.quadraticCurveTo(.02*chord,.1*chord,.3*chord,.1*chord);s.quadraticCurveTo(.65*chord,.08*chord,chord,0);s.quadraticCurveTo(.5*chord,-.025*chord,0,0);
@@ -215,10 +224,10 @@ addEventListener('gamepadconnected',()=>$('bg').textContent='Controller found: s
 addEventListener('gamepaddisconnected',()=>{cal=null;$('bg').textContent='Set up controller'});
 // controller setup
 const STEPS=['throttle UP','rudder RIGHT','elevator BACK','aileron RIGHT'];
-const pad=()=>navigator.getGamepads&&[...navigator.getGamepads()].find(x=>x);
+const pad=()=>navigator.getGamepads&&[...navigator.getGamepads()].find(x=>x&&x.axes.length>=4);
 $('bg').onclick=()=>{const g=pad();if(!g){$('bg').textContent='Press a controller button, then tap here';return}cal={i:0,base:[...g.axes],wait:0}};
 function setup(now){const g=pad();if(!cal||!g)return;if(cal.wait){if(now>cal.wait){cal.base=[...g.axes];cal.wait=0;if(cal.i>3){cal=null;$('bg').textContent='Controller ready'}}return}
-const a=g.axes.findIndex((v,i)=>Math.abs(v-cal.base[i])>.6);if(a>=0){map[cal.i++]=[a,Math.sign(g.axes[a]-cal.base[a])];cal.wait=now+1500}}
+const a=g.axes.findIndex((v,i)=>!map.slice(0,cal.i).some(m=>m[0]==i)&&Math.abs(v-cal.base[i])>.4);if(a>=0){map[cal.i++]=[a,Math.sign(g.axes[a]-cal.base[a])];cal.wait=now+1500}}
 // flight
 let vel,w,thr,dead,on=false,chase=false,assist=false,windy=0,wk=0,msg='';
 function reset(){bits.forEach(b=>sc.remove(b));bits=[];me.visible=true;me.position.set(-55,.22,0);me.quaternion.setFromEuler(new T.Euler(0,-Math.PI/2,0));vel=V(0,0,0);w=V(0,0,0);thr=0;dead=false;msg='';kn.ly=1;show()}
@@ -264,7 +273,7 @@ if(stall){t.x-=1.2;t.z+=assist?0:Math.sin(performance.now()/300)*1.5}
 w.lerp(t,Math.min(1,dt*6));
 q.multiply(new T.Quaternion().setFromEuler(new T.Euler(w.x*dt,w.y*dt,w.z*dt))).normalize();
 me.position.addScaledVector(vel,dt);
-{const p=me.position;if(p.y<5&&p.x>-7&&p.x<23&&p.z>26&&p.z<44){crash('Hit the shed.');return}if(trunks.some(a=>p.y<a[4]+1&&(p.x-a[0])**2+(p.z-a[2])**2<4)){crash('Hit a tree.');return}}
+{const p=me.position;if(p.y<5&&p.x>-7&&p.x<23&&p.z>26&&p.z<44){crash('Hit the shed.');return}if(trunks.some(a=>p.y<a[4]+1&&(p.x-a[0])**2+(p.z-a[2])**2<2.2)){crash('Hit a tree.');return}}
 const gy=.22+H(me.position.x,me.position.z);
 if(me.position.y<=gy){
 if(vel.y<-2.5||Math.abs(bank)>.4||pit<-.35){crash('Crashed.');return}
