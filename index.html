@@ -224,10 +224,12 @@ addEventListener('gamepadconnected',()=>$('bg').textContent='Controller found: s
 addEventListener('gamepaddisconnected',()=>{cal=null;$('bg').textContent='Set up controller'});
 // controller setup
 const STEPS=['throttle UP','rudder RIGHT','elevator BACK','aileron RIGHT'];
-const pad=()=>navigator.getGamepads&&[...navigator.getGamepads()].find(x=>x&&x.axes.length>=4);
+// every axis and button of every controller, as one list, so triggers and second devices work
+const pad=()=>{const l=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(x=>x&&x.axes.length>=2);if(!l.length)return;return{mapping:l[0].mapping,buttons:l[0].buttons,axes:l.flatMap(p=>[...p.axes,...p.buttons.map(b=>b.value)])}};
 $('bg').onclick=()=>{const g=pad();if(!g){$('bg').textContent='Press a controller button, then tap here';return}cal={i:0,base:[...g.axes],wait:0}};
 function setup(now){const g=pad();if(!cal||!g)return;if(cal.wait){if(now>cal.wait){cal.base=[...g.axes];cal.wait=0;if(cal.i>3){cal=null;save();$('bg').textContent='Controller ready'}}return}
-const a=g.axes.findIndex((v,i)=>!map.slice(0,cal.i).some(m=>m[0]==i)&&Math.abs(v-cal.base[i])>.4);if(a>=0){map[cal.i++]=[a,Math.sign(g.axes[a]-cal.base[a])];cal.wait=now+1500}}
+let best=0;g.axes.forEach((v,i)=>{if(Math.abs(v-cal.base[i])>Math.abs(g.axes[best]-cal.base[best]))best=i});cal.seen=' [input '+best+' moved '+Math.abs(g.axes[best]-cal.base[best]).toFixed(2)+']';
+const a=g.axes.findIndex((v,i)=>!map.slice(0,cal.i).some(m=>m[0]==i)&&Math.abs(v-cal.base[i])>.25);if(a>=0){map[cal.i++]=[a,Math.sign(g.axes[a]-cal.base[a])];cal.wait=now+1500}}
 // flight
 let vel,w,thr,dead,on=false,chase=false,assist=false,windy=0,wk=0,msg='';
 function reset(){bits.forEach(b=>sc.remove(b));bits=[];me.visible=true;me.position.set(-55,.22,0);me.quaternion.setFromEuler(new T.Euler(0,-Math.PI/2,0));vel=V(0,0,0);w=V(0,0,0);thr=0;dead=false;msg='';kn[TK()]=1;kn[EK()]=0;show()}
@@ -298,7 +300,7 @@ if(chase){const c=V(0,.6,3).applyQuaternion(me.quaternion).add(p);c.y=Math.max(c
 else{cam.position.set(0,1.7,9.5);cam.fov=C(1100/Math.max(cam.position.distanceTo(p),1),14,55)}
 cam.updateProjectionMatrix();cam.lookAt(p);
 $('hud').textContent=`Throttle ${Math.round(thr*100)}%  Speed ${Math.round(vel.length()*3.6)} km/h  Height ${Math.max(0,Math.round(p.y-.22))} m  Wind ${wk} km/h`;
-$('msg').textContent=cal?'Move '+(STEPS[cal.i]||'sticks to rest')+(cal.wait?' (got it)':''):msg;setup(now);
+$('msg').textContent=cal?'Move '+(STEPS[cal.i]||'sticks to rest')+(cal.wait?' (got it)':cal.seen||' [no controller signal]'):msg;setup(now);
 if(rain.visible){rain.position.copy(cam.position);for(let i=1;i<4500;i+=3){rp[i]-=.22;if(rp[i]<-8)rp[i]=12}rg.attributes.position.needsUpdate=true}
 ren.render(sc,cam)}
 $('bv').click();reset();requestAnimationFrame(loop);
