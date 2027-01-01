@@ -533,13 +533,16 @@ $('bv').onclick=()=>{wx=(wx+1)%WX.length;const[n,t,s,h,f,a,z]=WX[wx];sky.materia
 const curve=()=>{const g=$('ec').getContext('2d'),e=$('sn').value/100;g.clearRect(0,0,44,44);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();for(let i=0;i<=40;i++){const v=i/20-1;g.lineTo(2+i,22-20*((1-e)*v+e*v**3))}g.stroke()};
 $('sn').oninput=()=>{curve();$('sv').textContent=$('sn').value+'%';try{localStorage.setItem('expo3',$('sn').value)}catch(e){}};$('sn').onchange=()=>$('sn').blur();
 try{$('sn').value=localStorage.getItem('expo3')??50}catch(e){}$('sv').textContent=$('sn').value+'%';curve();
-addEventListener('gamepadconnected',()=>$('bg').textContent='Controller found: set up');
+addEventListener('gamepadconnected',()=>{connectPad()});
 addEventListener('gamepaddisconnected',()=>{cal=null;$('bg').textContent='Set up controller'});
 // controller setup
 const STEPS=['throttle UP','rudder RIGHT','elevator BACK','aileron RIGHT'];
 // every axis and button of every controller, as one list, so triggers and second devices work
 const pad=()=>{const l=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(x=>x&&x.axes.length>=2);if(!l.length)return;return{mapping:l[0].mapping,buttons:l[0].buttons,axes:l.flatMap(p=>[...p.axes,...p.buttons.map(b=>b.value)])}};
-$('bg').onclick=()=>{const g=pad();if(!g){$('bg').textContent='Press a controller button, then tap here';return}cal={i:0,base:[...g.axes],wait:0}};
+// one tap for a TX12 (or any controller): uses the built-in layout, no calibration steps.
+// TX12 in USB joystick mode sends aileron, elevator, throttle, rudder (AETR), which is the default layout below.
+const connectPad=()=>{const g=pad();if(!g)return false;cm=null;cal=null;try{localStorage.removeItem('cmap')}catch(e){}$('bg').textContent='Controller ready';return true};
+$('bg').onclick=()=>{if(!connectPad())$('bg').textContent='Turn the TX12 on, plug it in, press any stick, then tap here'};
 function setup(now){const g=pad();if(!cal||!g)return;if(cal.wait){if(now>cal.wait){cal.base=[...g.axes];cal.wait=0;if(cal.i>3){cal=null;save();$('bg').textContent='Controller ready'}}return}
 let best=0;g.axes.forEach((v,i)=>{if(Math.abs(v-cal.base[i])>Math.abs(g.axes[best]-cal.base[best]))best=i});cal.seen=' [input '+best+' moved '+Math.abs(g.axes[best]-cal.base[best]).toFixed(2)+']';
 const a=g.axes.findIndex((v,i)=>!map.slice(0,cal.i).some(m=>m[0]==i)&&Math.abs(v-cal.base[i])>.25);if(a>=0){map[cal.i++]=[a,Math.sign(g.axes[a]-cal.base[a])];cal.wait=now+1500}}
