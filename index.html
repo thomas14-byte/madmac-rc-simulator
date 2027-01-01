@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>MadMac RC Flight Simulator</title>
 <meta name="claude:search" content="A 3D radio-control flight simulator for the MadMac club. Fly from a red strip in Australian bush or walk and hand launch at Lark Hill, using touch sticks, keyboard or game controller.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{margin:0;height:100%;overflow:hidden;background:#7fb2dc;font-family:system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -39,12 +39,14 @@ body.menu #bar,body.menu .st,body.menu #msg{display:none}
 #fpvhud .cross{position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 #fpvstatic{display:none;position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;mix-blend-mode:overlay;image-rendering:pixelated}
 #fpvvig{display:none;position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,#0000 55%,#000a 100%)}
+.st,.st i,button,canvas,#bar{touch-action:none}input[type=range]{touch-action:pan-x}
+#cp button{touch-action:manipulation}
 </style>
 <div id="bar"><button id="bfd">Go to Lark Hill</button><button id="bc">Chase view</button><button id="ba">Assist off</button><button id="bw" style="display:none"></button><button id="bf">Free cam</button><button id="bm2">Mode: Free flight</button><label style="white-space:nowrap">Wind km/h <input id="wk1" type="range" min="0" max="40" value="0" style="width:90px;vertical-align:middle" oninput="wk1v.textContent=this.value" onchange="this.blur()"> <b id="wk1v">0</b></label><label style="white-space:nowrap">Harshness % <input id="gs" type="range" min="0" max="100" value="30" style="width:90px;vertical-align:middle" oninput="gsv.textContent=this.value" onchange="this.blur()"> <b id="gsv">30</b></label><button id="bp">Plane: Trainer</button><button id="bv">Weather: Sunny</button><button id="bg" style="display:none">Set up controller</button><button id="bm">Mode 2</button><button id="bk">Controller</button><button id="bdet">Detail: Med</button><button id="bx">Reset</button><button id="bn">Menu</button><button id="bwk">Walk</button><button id="brd" style="display:none">Use radio</button><button id="bl" style="display:none">Launch here</button><button id="bh">Hand launch</button><label style="white-space:nowrap">Planes up <input id="np" type="range" min="0" max="8" value="0" style="width:90px;vertical-align:middle" oninput="npv.textContent=this.value" onchange="this.blur()"> <b id="npv">0</b></label><button id="brb">Streamers off</button><button id="bs">Sound on</button><label style="white-space:nowrap">Wind from ° <input id="wd" type="range" min="0" max="359" value="338" style="width:90px;vertical-align:middle" oninput="wdv.textContent=this.value" onchange="this.blur()"> <b id="wdv">338</b></label><label style="white-space:nowrap">Expo <input id="sn" type="range" min="0" max="100" value="50" style="width:110px;vertical-align:middle"> <b id="sv">50%</b> <canvas id="ec" width="44" height="44" style="position:static;vertical-align:middle;background:#0006;border-radius:4px"></canvas></label><button onclick="help.style.display=help.style.display=='block'?'none':'block'">Help</button><span id="hud"></span><canvas id="mg" width="440" height="170" style="position:static;width:220px;height:85px;pointer-events:none"></canvas></div>
 <div id="cp"></div><div id="msg"></div><div id="fpvhud"><div class="tl" id="fpvtl"></div><div class="tr" id="fpvtr"></div><div class="bl" id="fpvbl"></div><div class="br" id="fpvbr"></div><div class="cross"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="10" fill="none" stroke="#bdf3c8" stroke-width="1.6" opacity=".85"/><circle cx="22" cy="22" r="1.6" fill="#bdf3c8"/><line x1="22" y1="0" x2="22" y2="9" stroke="#bdf3c8" stroke-width="1.6"/><line x1="22" y1="35" x2="22" y2="44" stroke="#bdf3c8" stroke-width="1.6"/><line x1="0" y1="22" x2="9" y2="22" stroke="#bdf3c8" stroke-width="1.6"/><line x1="35" y1="22" x2="44" y2="22" stroke="#bdf3c8" stroke-width="1.6"/></svg></div></div><canvas id="fpvstatic"></canvas><div id="fpvvig"></div><div id="help" onclick="this.style.display='none'"><b>Flying at MadMac</b><br>Take off: line up on the red strip, add throttle smoothly, ease back.<br>Land: throttle low, keep the wings level, flare just above the ground.<br>Mode button swaps throttle and elevator. Expo softens the stick centre.<br>Wind and Harshness sliders set the day. Mode: picks a challenge.<br>R resets, C changes view. Tap to close.</div>
 <div class="st" id="l"><i></i></div><div class="st" id="r"><i></i></div>
 <div id="start"><div class="hd"><b>MADMAC</b><span>Mandurah and Districts Model Aero Club · Pinjarra WA</span></div>
-<div class="row" id="s0"><button class="go" id="g1">Choose plane</button><button id="g2">Explore the field</button><button id="g3">Lark Hill: walk and throw</button></div>
+<div class="row" id="s0"><button class="go" id="g1">Choose plane</button><button id="g2">Explore the field</button><button id="g4">Connect controller</button><button id="g3">Lark Hill: walk and throw</button></div>
 <div class="row" id="s1" style="display:none"><button id="pv">‹</button><b id="pn">Trainer</b><button id="nx">›</button><button class="go" id="fly">Launch</button><button id="b1">Back</button></div>
 <div class="row" id="s2" style="display:none"><p id="info">Tap a place</p><button id="pp">‹</button><button id="pa">All places</button><button id="pq">›</button><button id="b2">Menu</button></div>
 <small id="why"></small><small id="cst"></small></div><div id="tags"></div>
@@ -404,14 +406,15 @@ many(flatG(new T.CircleGeometry(1,14)),new T.MeshLambertMaterial({color:0x6a4a30
 const tg=new T.BufferGeometry();{const p=[],m=[];for(let i=0;i<9;i++){const a=i*.7,x=Math.cos(a)*.5,z=Math.sin(a)*.5;p.push(x-.1,0,z,x+.1,0,z,x*1.5,R(.5,1),z*1.5);for(let k=0;k<3;k++)m.push(0,1,0)}tg.setAttribute('position',new T.Float32BufferAttribute(p,3));tg.setAttribute('normal',new T.Float32BufferAttribute(m,3))}
 const tl=[];for(const[x,z]of floor)for(let i=0;i<4;i++)tl.push([x+R(-.8,.8),0,z+R(-.8,.8),R(.15,.35),R(.12,.3)]);many(tg,new T.MeshLambertMaterial({color:0x7a9440,side:2}),tl)}
 // sky, clouds
-const sky=add(new T.SphereGeometry(1800,32,20),new T.ShaderMaterial({uniforms:{t:{value:new T.Color(1,1,1)},u:{value:0},cov:{value:.52}},side:1,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-fragmentShader:`uniform vec3 t;uniform float u,cov;varying vec3 d;
+const sky=add(new T.SphereGeometry(1800,32,20),new T.ShaderMaterial({uniforms:{t:{value:new T.Color(1,1,1)},u:{value:0},cov:{value:.52},ss:{value:0}},side:1,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:`uniform vec3 t;uniform float u,cov,ss;varying vec3 d;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n(p);p=p*2.07+11.3;a*=.5;}return s;}
 void main(){float y=max(d.y,0.);vec3 c=mix(vec3(.68,.81,.94),vec3(.08,.25,.58),pow(y,.55));
 vec2 p=d.xz/(y+.14)*2.1+vec2(u,u*.4);float f=fb(p),a=smoothstep(cov,cov+.2,f)*smoothstep(.01,.14,d.y);
-vec3 w=mix(vec3(.66,.72,.83),vec3(1.),smoothstep(-.08,.1,f-fb(p+.16)+.02));gl_FragColor=vec4(mix(c,w,a)*t,1.);}`}),0,0,0,sc,false);
+vec3 w=mix(vec3(.66,.72,.83),vec3(1.),smoothstep(-.08,.1,f-fb(p+.16)+.02));gl_FragColor=vec4(mix(c,w,a)*t,1.);
+if(ss>.5){vec3 k=mix(vec3(.62,.35,.23),vec3(.84,.52,.27),smoothstep(0.,.035,y));k=mix(k,vec3(.92,.70,.40),smoothstep(.035,.13,y));k=mix(k,vec3(.90,.82,.58),smoothstep(.13,.23,y));k=mix(k,vec3(.66,.66,.58),smoothstep(.23,.40,y));k=mix(k,vec3(.30,.37,.47),smoothstep(.40,.95,y));gl_FragColor=vec4(k,1.);}}`}),0,0,0,sc,false);
 sky.material.depthWrite=false;sky.renderOrder=-10;
 const clouds=new T.Group();sc.add(clouds);
 // aircraft: nose points -z
@@ -437,7 +440,7 @@ if(k==4)for(const x of[250,774])for(const[r,s]of[[52,'#1a2f6b'],[36,'#eee'],[18,
 else{f(trim,0,0,150,512);f(trim,0,0,1024,34);f(trim,0,222,1024,70);f('#222',150,215,874,5);f(trim,0,480,1024,32)}
 g.strokeStyle='rgba(40,40,40,.35)';g.lineWidth=2;for(let x=64;x<1024;x+=96){g.strokeRect(x,0,.5,512);g.fillStyle='#555';for(let y=8;y<512;y+=24)g.fillRect(x+5,y,3,3)}
 for(let i=0;i<700;i++)f(`rgba(75,55,35,${R(.08,.35)})`,R(0,1024),R(0,512),R(1,7),R(1,3));for(let i=0;i<30;i++)f('#8d8f91',R(0,1024),R(0,512),R(2,6),R(2,4));
-g.font='bold 34px sans-serif';g.fillStyle='#161616';const n=['VH-MAD','REDGUM 3D','PINJARRA','SWAN 40','MM-21'][k];if(wing)g.fillText(n,600,120);else{g.fillText(n,620,30+110);g.save();g.translate(780,372);g.scale(-1,-1);g.fillText(n,0,0);g.restore()}
+g.font='bold 34px sans-serif';g.fillStyle='#161616';const n=['VH-MAD','REDGUM 3D','PINJARRA','SWAN 40','MM-21'][k];if(wing)g.fillText(n,600,120);else{g.fillText(n,620,205);g.save();g.translate(620,52);g.scale(-1,-1);g.fillText(n,0,0);g.restore()}
 const t=new T.CanvasTexture(c);t.flipY=false;t.anisotropy=8;return new T.MeshPhongMaterial({map:t,side:2,shininess:k==4?15:70})}
 function plane(col,o){const q0=o||{},k=q0.k||0,p=new T.Group(),dk=P(0x1c1c1c,20),si=P(0xc4c8cc,140),tr=P(col,70);
 const[wy,b0,cr0,ct0,dih]=[[.125,.72,.28,.24,.05],[0,.58,.42,.26,0],[-.01,.68,.34,.18,.015],[-.065,.68,.3,.19,.06],[-.06,.74,.33,.1,.09]][k];
@@ -526,23 +529,20 @@ function game(){if(gm==5)return`Streamer battle  Cuts ${cuts}  Lost ${lost}`;con
 if(gm==1||gm==2){items.forEach(o=>{if(o.visible&&p.distanceTo(o.position)<(gm==1?4:2)){o.visible=false;score++}});if(score==items.length)done=`All ${score} in ${sec} s`;return`${score}/${items.length}  ${sec} s`}
 if(dead)return'';const d=Math.hypot(p.x-60,p.z);if(p.y<.5&&vel.length()<.6&&(gm==4||Math.abs(p.x+55)>5))done=gm==3?`Landed ${d.toFixed(1)} m from centre: ${Math.max(0,Math.round(100-d*5))} points`:'Safe dead-stick landing!';return gm==3?`Land and stop on the target, ${Math.round(d)} m away`:'Engine dead: glide in and land'}
 // weather: name, sky tint, sun, ambient, haze colour, near, far
-const WX=[['Sunny',[1,1,1],1.0,.75,0xc5d8e6,500,2800],['Overcast',[.85,.8,.75],.25,.8,0xb5bcc0,150,1000],['Sunset',[1.25,.75,.5],.7,.5,0xe0a878,200,1200],['Rain',[.5,.52,.55],.15,.65,0x77828a,60,450],['Fog',[.95,.95,.9],.25,.8,0xc8cccc,20,220]];
+const WX=[['Sunny',[1,1,1],1.0,.75,0xc5d8e6,500,2800],['Overcast',[.85,.8,.75],.25,.8,0xb5bcc0,150,1000],['Sunset',[1,1,1],.75,.6,0xb98460,350,2600],['Rain',[.5,.52,.55],.15,.65,0x77828a,60,450],['Fog',[.95,.95,.9],.25,.8,0xc8cccc,20,220]];
 const rg=new T.BufferGeometry(),rp=new Float32Array(4500);for(let i=0;i<4500;i+=3){rp[i]=R(-15,15);rp[i+1]=R(-8,12);rp[i+2]=R(-15,15)}rg.setAttribute('position',new T.BufferAttribute(rp,3));
 const rain=new T.Points(rg,new T.PointsMaterial({color:0xcfe0f0,size:.05}));rain.visible=false;rain.frustumCulled=false;sc.add(rain);
-$('bv').onclick=()=>{wx=(wx+1)%WX.length;const[n,t,s,h,f,a,z]=WX[wx];sky.material.uniforms.t.value.setRGB(...t);sky.material.uniforms.cov.value=[.52,.34,.55,.28,.3][wx];sun.intensity=s;sun.color.set(wx==2?0xff9a50:0xfff0d8);hemi.intensity=h;sc.fog.color.set(f);sc.fog.near=a;sc.fog.far=z;rain.visible=n=='Rain';if(n=='Rain'){$('wk1').value=22;wk1v.textContent=22}$('bv').textContent='Weather: '+n};
+$('bv').onclick=()=>{wx=(wx+1)%WX.length;const[n,t,s,h,f,a,z]=WX[wx];sky.material.uniforms.t.value.setRGB(...t);sky.material.uniforms.ss.value=n=='Sunset'?1:0;sky.material.uniforms.cov.value=[.52,.34,.55,.28,.3][wx];sun.intensity=s;sun.color.set(wx==2?0xffc090:0xfff0d8);hemi.intensity=h;sc.fog.color.set(f);sc.fog.near=a;sc.fog.far=z;rain.visible=n=='Rain';if(n=='Rain'){$('wk1').value=22;wk1v.textContent=22}$('bv').textContent='Weather: '+n};
 const curve=()=>{const g=$('ec').getContext('2d'),e=$('sn').value/100;g.clearRect(0,0,44,44);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();for(let i=0;i<=40;i++){const v=i/20-1;g.lineTo(2+i,22-20*((1-e)*v+e*v**3))}g.stroke()};
 $('sn').oninput=()=>{curve();$('sv').textContent=$('sn').value+'%';try{localStorage.setItem('expo3',$('sn').value)}catch(e){}};$('sn').onchange=()=>$('sn').blur();
 try{$('sn').value=localStorage.getItem('expo3')??50}catch(e){}$('sv').textContent=$('sn').value+'%';curve();
-addEventListener('gamepadconnected',()=>{connectPad()});
+addEventListener('gamepadconnected',()=>$('bg').textContent='Controller found: set up');
 addEventListener('gamepaddisconnected',()=>{cal=null;$('bg').textContent='Set up controller'});
 // controller setup
 const STEPS=['throttle UP','rudder RIGHT','elevator BACK','aileron RIGHT'];
 // every axis and button of every controller, as one list, so triggers and second devices work
 const pad=()=>{const l=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(x=>x&&x.axes.length>=2);if(!l.length)return;return{mapping:l[0].mapping,buttons:l[0].buttons,axes:l.flatMap(p=>[...p.axes,...p.buttons.map(b=>b.value)])}};
-// one tap for a TX12 (or any controller): uses the built-in layout, no calibration steps.
-// TX12 in USB joystick mode sends aileron, elevator, throttle, rudder (AETR), which is the default layout below.
-const connectPad=()=>{const g=pad();if(!g)return false;cm=null;cal=null;try{localStorage.removeItem('cmap')}catch(e){}$('bg').textContent='Controller ready';return true};
-$('bg').onclick=()=>{if(!connectPad())$('bg').textContent='Turn the TX12 on, plug it in, press any stick, then tap here'};
+$('bg').onclick=()=>{const g=pad();if(!g){$('bg').textContent='Press a controller button, then tap here';return}cal={i:0,base:[...g.axes],wait:0}};
 function setup(now){const g=pad();if(!cal||!g)return;if(cal.wait){if(now>cal.wait){cal.base=[...g.axes];cal.wait=0;if(cal.i>3){cal=null;save();$('bg').textContent='Controller ready'}}return}
 let best=0;g.axes.forEach((v,i)=>{if(Math.abs(v-cal.base[i])>Math.abs(g.axes[best]-cal.base[best]))best=i});cal.seen=' [input '+best+' moved '+Math.abs(g.axes[best]-cal.base[best]).toFixed(2)+']';
 const a=g.axes.findIndex((v,i)=>!map.slice(0,cal.i).some(m=>m[0]==i)&&Math.abs(v-cal.base[i])>.25);if(a>=0){map[cal.i++]=[a,Math.sign(g.axes[a]-cal.base[a])];cal.wait=now+1500}}
@@ -587,7 +587,7 @@ const k=(a,b)=>(keys[b]?1:0)-(keys[a]?1:0),dz=v=>Math.abs(v)<.08?0:v;
 const side=v=>Math.abs(v)<.2?0:(v-Math.sign(v)*.2)/.8;
 let rud=side(kn.lx)+k('KeyA','KeyD'),ail=side(kn.rx)+k('ArrowLeft','ArrowRight'),ele=kn[EK()]+k('ArrowUp','ArrowDown'),dth=k('KeyS','KeyW');
 if(cal)return;const g=pad();
-if(g){const std=g.mapping=='standard',m=std?(mode==1?[[3,-1],[0,1],[1,1],[2,1]]:[[1,-1],[0,1],[3,1],[2,1]]):[[2,1],[3,1],[1,1],[0,1]];const mm=cm||m,a=i=>dz((g.axes[(mm[i]||m[i])[0]]||0)*(mm[i]||m[i])[1]);rud+=a(1);ele+=a(2);ail+=a(3);if(cm?spring:std)dth+=a(0);else thr=C(((g.axes[mm[0][0]]||0)*mm[0][1]+1)/2,0,1);
+if(g){const std=g.mapping=='standard',m=std?(mode==1?[[3,-1],[0,1],[1,1],[2,1]]:[[1,-1],[0,1],[3,1],[2,1]]):[[2,1],[3,1],[1,1],[0,1]];const mm=cm||m,a=i=>dz((g.axes[(mm[i]||m[i])[0]]||0)*(mm[i]||m[i])[1]);rud+=a(1);ele+=a(2);ail+=a(3);if(cm?spring:std)dth+=a(0);else thr=C(tr9?((g.axes[mm[0][0]]||0)-tr9[0])/(tr9[1]-tr9[0]):((g.axes[mm[0][0]]||0)*mm[0][1]+1)/2,0,1);
 [[9,'bx'],[3,'bc']].forEach(([n,id])=>{const d=g.mapping=='standard'&&g.buttons[n]&&g.buttons[n].pressed;if(d&&!held[n])$(id).click();held[n]=d})}
 for(const b of bits){if(b.dust){b.position.addScaledVector(b.v,dt);b.v.multiplyScalar(1-dt*1.5);b.scale.addScalar(dt*.9);b.material.opacity=Math.max(0,b.material.opacity-dt*.45);continue}if(b.rest)continue;b.v.y-=9.8*dt;b.v.multiplyScalar(1-dt*.35);b.position.addScaledVector(b.v,dt);b.rotation.x+=b.s.x*dt;b.rotation.y+=b.s.y*dt;b.rotation.z+=b.s.z*dt;const gl=H(b.position.x,b.position.z)+.04;if(b.position.y<gl){b.position.y=gl;b.v.y=b.v.y<-1?-b.v.y*.28:0;const f=Math.max(0,1-dt*14);b.v.x*=f;b.v.z*=f;b.s.multiplyScalar(f);if(b.v.length()<.15)b.rest=true}}
 if(dth){thr=C(thr+dth*dt*.7,0,1);kn[TK()]=1-2*thr;show()}
@@ -632,16 +632,27 @@ if(Math.hypot(me.position.x,me.position.z)>500)msg='Too far out. Turn back.';els
 const chOff=V(-3,.8,0);
 const birds=[0,1,2,3,4].map(i=>{const b=new T.Group(),w=[-1,1].map(s=>{const g=new T.Group();b.add(g);box(.5,.02,.16,0x111111,s*.25,0,0,g);return g});box(.14,.1,.45,0x111111,0,0,0,b);sc.add(b);return{b,w,r:R(30,90),y:R(18,40),o:R(0,6)}});
 // controller panel: pick which input does what, reverse it, and see it live
-let cm=null,spring=false,open=false;try{const d=JSON.parse(localStorage.getItem('cmap'));if(d){cm=d.cm;spring=d.spring}}catch(e){}
+let tr9=null,wiz=null,cm=null,spring=false,open=false;try{const d=JSON.parse(localStorage.getItem('cmap'));if(d){cm=d.cm;spring=d.spring;tr9=d.tr||null}}catch(e){}
 const NM=['Throttle','Rudder','Elevator','Aileron'];
 function panel(){const g=pad(),el=$('cp');if(!g){el.innerHTML='No controller seen yet. Plug it in, press a button on it, then tap Controller again.';return}
 const cur=cm||(g.mapping=='standard'?(mode==1?[[3,-1],[0,1],[1,1],[2,1]]:[[1,-1],[0,1],[3,1],[2,1]]):[[2,1],[3,1],[1,1],[0,1]]);
-el.innerHTML=NM.map((n,i)=>`${n} <select id="cs${i}">${g.axes.map((_,j)=>`<option value="${j}" ${j==cur[i][0]?'selected':''}>Input ${j+1}</option>`).join('')}</select> <label>reverse <input type="checkbox" id="cr${i}" ${cur[i][1]<0?'checked':''}></label> <b id="cl${i}"></b><br>`).join('')+`<label><input type="checkbox" id="csp" ${(cm?spring:g.mapping=='standard')?'checked':''}> throttle stick springs back</label><br><span id="cmv"></span><br><button id="cauto">Automatic</button> <button id="cdone">Done</button>`;
-el.onchange=()=>{cm=NM.map((_,i)=>[+$('cs'+i).value,$('cr'+i).checked?-1:1]);spring=$('csp').checked;try{localStorage.setItem('cmap',JSON.stringify({cm,spring}))}catch(e){}};
-$('cauto').onclick=()=>{cm=null;try{localStorage.removeItem('cmap')}catch(e){}panel()};$('cdone').onclick=()=>{open=false;el.style.display='none'}}
+el.innerHTML=NM.map((n,i)=>`${n} <select id="cs${i}">${g.axes.map((_,j)=>`<option value="${j}" ${j==cur[i][0]?'selected':''}>Input ${j+1}</option>`).join('')}</select> <label>reverse <input type="checkbox" id="cr${i}" ${cur[i][1]<0?'checked':''}></label> <b id="cl${i}"></b><br>`).join('')+`<label><input type="checkbox" id="csp" ${(cm?spring:g.mapping=='standard')?'checked':''}> throttle stick springs back</label><br><span id="cmv"></span><br><button id="cwz">Set up by moving sticks</button> <button id="cauto">Automatic</button> <button id="cdone">Done</button>`;
+$('cwz').onclick=wizStart;
+el.onchange=()=>{tr9=null;cm=NM.map((_,i)=>[+$('cs'+i).value,$('cr'+i).checked?-1:1]);spring=$('csp').checked;try{localStorage.setItem('cmap',JSON.stringify({cm,spring}))}catch(e){}};
+$('cauto').onclick=()=>{cm=null;tr9=null;try{localStorage.removeItem('cmap')}catch(e){}panel()};$('cdone').onclick=()=>{open=false;el.style.display='none'}}
 let rest=[];
 $('bk').onclick=()=>{open=!open;$('cp').style.display=open?'block':'none';if(open){const g=pad();rest=g?[...g.axes]:[];panel()}};
-function live(){const g=pad();if(!open||!g||!$('cmv'))return;let b=-1,mx=.25;g.axes.forEach((v,i)=>{const d=Math.abs(v-(rest[i]||0));if(d>mx){mx=d;b=i}});$('cmv').textContent=b<0?'Move a stick to see which input it is.':'You are moving Input '+(b+1);for(let i=0;i<4;i++)$('cl'+i).textContent=(g.axes[+$('cs'+i).value]||0).toFixed(1)}
+const WZ=['Push THROTTLE fully UP and hold','Hold RUDDER fully RIGHT','Pull ELEVATOR fully BACK (towards you)','Hold AILERON fully RIGHT'];
+function wizShow(t){$('cp').innerHTML=`<b>${t}</b><br><span id="wzl"></span><br><button id="wzx">Cancel</button>`;$('wzx').onclick=()=>{wiz=null;panel()}}
+function wizStart(){$('cp').innerHTML='<b>Pull THROTTLE fully DOWN, let the other sticks centre, then tap Start.</b><br><button id="wzs">Start</button> <button id="wzx">Cancel</button>';$('wzx').onclick=()=>{wiz=null;panel()};
+$('wzs').onclick=()=>{const g=pad();if(!g)return panel();wiz={i:0,base:[...g.axes],map:[],since:0,axis:-1,back:null};wizShow('1 of 4: '+WZ[0])}}
+function wizTick(g){const w=wiz,now=performance.now();if(w.back){if(Math.abs(g.axes[w.back[0]]-w.back[1])<.25){w.back=null;w.base=[...g.axes];wizShow(w.i+1+' of 4: '+WZ[w.i])}return}
+let b=-1,mx=0;g.axes.forEach((v,i)=>{const d=Math.abs(v-w.base[i]);if(d>mx&&!w.map.some(m=>m[0]==i)){mx=d;b=i}});$('wzl').textContent=b<0?'No signal':'Input '+(b+1)+' moved '+mx.toFixed(2);
+if(mx<.35){w.axis=-1;return}if(b!=w.axis){w.axis=b;w.since=now;return}if(now-w.since<700)return;
+w.map.push([b,Math.sign(g.axes[b]-w.base[b])]);if(!w.i)w.thr=[w.base[b],g.axes[b]];else w.back=[b,w.base[b]];w.i++;w.axis=-1;
+if(w.i==4){cm=w.map;spring=g.mapping=='standard';tr9=spring?null:w.thr;try{localStorage.setItem('cmap',JSON.stringify({cm,spring,tr:tr9}))}catch(e){}wiz=null;panel();return}
+if(w.back)wizShow('Got it. Let that stick go.');else{w.base=[...g.axes];wizShow(w.i+1+' of 4: '+WZ[w.i])}}
+function live(){const g=pad();if(open&&g&&wiz){wizTick(g);return}if(open&&g&&!$('cmv'))if(!$('wzs'))panel();if(!open||!g||!$('cmv'))return;let b=-1,mx=.25;g.axes.forEach((v,i)=>{const d=Math.abs(v-(rest[i]||0));if(d>mx){mx=d;b=i}});$('cmv').textContent=b<0?'Move a stick to see which input it is.':'You are moving Input '+(b+1);for(let i=0;i<4;i++)$('cl'+i).textContent=(g.axes[+$('cs'+i).value]||0).toFixed(1)}
 const menu=document.createElement('div');menu.id='menu';$('bar').insertBefore(menu,$('hud'));
 for(const el of[$('ba'),$('bp'),$('bm2'),$('bv'),$('bm'),$('bk'),$('bs'),$('wk1').parentNode,$('wd').parentNode,$('gs').parentNode,$('sn').parentNode,$('np').parentNode,$('brb'),document.querySelector('#bar button[onclick]')])menu.appendChild(el);
 $('bn').onclick=()=>{const o=menu.style.display!='flex';menu.style.display=o?'flex':'none';$('bn').textContent=o?'Close':'Menu'};
@@ -719,8 +730,10 @@ const car1=(x,col,loco)=>{box(loco?15:12,.5,2.6,0x222428,x,1,0,train);if(loco){b
 for(const a of[-4.8,-3.4,3.4,4.8])for(const z of[-.72,.72]){add(new T.CylinderGeometry(.46,.46,.14,18),M(0x15161a),x+a,.86,z,train).rotation.x=Math.PI/2}};
 car1(0,0x1d4f8c,true);[0x8a3a22,0x6a6e72,0x8a3a22,0x2f5a3a,0x8a3a22,0x6a6e72].forEach((c,i)=>car1(-14.5-i*13,c));train.visible=false}
 let tx9=-1200,run=false,wait9=18,horned=false;
-function horn(){if(!ac||mute||lark)return;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=280;const cmp=ac.createDynamicsCompressor();hp.connect(cmp).connect(ac.destination);
-for(const[at,len]of[[0,.7],[.85,1.5]])for(const f of[311,370,466,622])for(const type of['sawtooth','square']){const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=type;o.frequency.value=f*(type=='square'?1.004:1);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.11,n+.02);g.gain.setValueAtTime(.11,n+len);g.gain.linearRampToValueAtTime(0,n+len+.06);o.connect(g).connect(hp);o.start(n);o.stop(n+len+.1)}}
+function horn(){if(!ac||mute||lark)return;const n=ac.currentTime,lp=ac.createBiquadFilter(),out=ac.createGain();lp.type='lowpass';lp.frequency.value=1700;lp.connect(out).connect(ac.destination);
+const vol9=C(220/(cam.position.distanceTo(V(0,2,-306))+60),.3,1)*.16;out.gain.setValueAtTime(0,n);out.gain.linearRampToValueAtTime(vol9,n+.18);out.gain.setValueAtTime(vol9,n+1.9);out.gain.exponentialRampToValueAtTime(.001,n+2.7);
+for(const f of[277,330,415])for(const[type,det,lv]of[['sawtooth',-4,.35],['sawtooth',5,.35],['triangle',0,.6]]){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.detune.value=det;o.frequency.setValueAtTime(f*.96,n);o.frequency.linearRampToValueAtTime(f,n+.22);g.gain.value=lv;o.connect(g).connect(lp);o.start(n);o.stop(n+2.8)}}
+
 // traffic on the sealed road
 const road=new T.Group();road.position.set(450,0,-21);road.rotation.y=1.205;sc.add(road);
 add(new T.PlaneGeometry(1500,7.6),M(0x2a2c2f),0,.05,0,road,false).rotation.x=-Math.PI/2;for(let x=-740;x<740;x+=12)add(new T.PlaneGeometry(5,.2),M(0xf2f2ee),x,.065,0,road,false).rotation.x=-Math.PI/2;for(const z of[-3.5,3.5])add(new T.PlaneGeometry(1500,.2),M(0xf2f2ee),0,.065,z,road,false).rotation.x=-Math.PI/2;
@@ -1025,9 +1038,7 @@ to(snd.wash.f.frequency,350+p*700+vel.length()*22);to(snd.wash.g.gain,live*(p*.0
 const ws=+$('wk1').value;to(snd.air.f.frequency,250+ws*14);to(snd.air.g.gain,mute||!on?0:C(ws/40,0,1)*.12*(1+Math.sin(t*1.7)*.35+Math.sin(t*4.1)*.2));
 let bd=1e9;for(const d of bots)if(d.p.visible)bd=Math.min(bd,d.p.position.distanceTo(cam.position));to(snd.bot.o.frequency,150+Math.sin(t*.9)*12);to(snd.bot.g.gain,mute||ui||bd>400?0:C(3/(bd+5),0,.08));
 // magpie warbles and the odd cow
-if(on&&!mute&&t>amb){amb=t+R(5,13);const n=ac.currentTime,cow9=Math.random()<.25&&!lark,o=ac.createOscillator(),g=ac.createGain();o.type=cow9?'sawtooth':'sine';g.gain.value=0;const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=cow9?420:5000;o.connect(fl).connect(g).connect(ac.destination);o.start(n);g.gain.setValueAtTime(0,n);
-if(cow9){o.frequency.setValueAtTime(95,n);o.frequency.linearRampToValueAtTime(135,n+.4);o.frequency.linearRampToValueAtTime(80,n+1.5);g.gain.linearRampToValueAtTime(.07,n+.25);g.gain.linearRampToValueAtTime(0,n+1.6);o.stop(n+1.7)}
-else{let k=n;for(let i=0;i<9;i++){o.frequency.setValueAtTime(R(700,1500),k);o.frequency.exponentialRampToValueAtTime(R(900,2400),k+.11);g.gain.setValueAtTime(0,k);g.gain.linearRampToValueAtTime(.03,k+.03);g.gain.linearRampToValueAtTime(0,k+.13);k+=R(.13,.2)}o.stop(k+.1)}}}
+}
 function scenery(now){motor();extras(now);const dt=Math.min(.05,(now-pt)/1000||0);pt=now;sky.material.uniforms.u.value=now*.000004;
 if(lark)train.visible=false;else if(run){train.visible=true;tx9+=24*dt;train.position.x=tx9;if(!horned&&tx9>-120){horned=true;if(!lark&&me.position.distanceTo(V(tx9,0,-306))<320)horn()}if(tx9>1100){run=false;train.visible=false;wait9=R(45,100)}}else if((wait9-=dt)<0){run=true;horned=false;tx9=-800;train.visible=true}
 for(const c of traffic){c.g.position.x+=c.d*c.v*dt;if(c.g.position.x*c.d>700)c.g.position.x=-700*c.d}
@@ -1170,4 +1181,8 @@ const dv=t%70;devil.visible=dv<28;if(devil.visible){devil.position.set(-160+dv*6
 // count full rolls and loops flown without touching down
 if(on&&!dead&&!ui&&me.position.y>2.5){rollA+=w.z*dt;loopA+=w.x*dt;rollA*=1-dt*.25;loopA*=1-dt*.15;let n='';if(Math.abs(rollA)>5.6){n='ROLL!';rollA=0}else if(Math.abs(loopA)>5.4){n=loopA>0?'LOOP!':'OUTSIDE LOOP!';loopA=0}
 if(n){tricks++;call.textContent=n+'  '+tricks;call.style.opacity=1;callT=t+1.4}}else{rollA=loopA=0;if(dead)tricks=0}if(t>callT)call.style.opacity=0}
+// stop double-tap and pinch zoom on the sticks
+for(const id of['l','r'])$(id).addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+for(const ev of['gesturestart','dblclick'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+$('g4').onclick=()=>$('bk').onclick();
 </script>
