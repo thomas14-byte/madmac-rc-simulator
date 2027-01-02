@@ -41,6 +41,17 @@ body.menu #bar,body.menu .st,body.menu #msg{display:none}
 #fpvvig{display:none;position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,#0000 55%,#000a 100%)}
 .st,.st i,button,canvas,#bar{touch-action:none}input[type=range]{touch-action:pan-x}
 #cp button{touch-action:manipulation}
+#mg{display:none!important}
+body.map #start .hd,body.map #why,body.map #cst{display:none}
+body.map #start{background:linear-gradient(#0000 75%,#08131fcc);justify-content:flex-end;padding-top:8px;padding-bottom:10px}
+body.map .tag{font-size:12px;padding:5px 8px;border-radius:8px;animation:none}
+body.map #info{font-size:13px;padding:7px 10px}body.map #s2 button{padding:9px 16px;font-size:14px}
+#bar{flex-wrap:wrap!important}
+#bar>button{min-width:0!important;padding:4px 10px}
+@media (min-width:900px){#bar{flex-wrap:nowrap!important;overflow-x:auto}#bar>*{flex:0 0 auto;white-space:nowrap}#bar>#menu,#bar>#hud{flex-basis:auto}}
+@media (max-width:700px){#bar{gap:5px}#bar>button{flex:1 1 29%;font-size:13px}#bar>label{flex:1 1 45%}}
+#bdet,#bm,#bv,#brb{display:none!important}
+label:has(#gs),label:has(#np){display:none!important}
 </style>
 <div id="bar"><button id="bfd">Go to Lark Hill</button><button id="bc">Chase view</button><button id="ba">Assist off</button><button id="bw" style="display:none"></button><button id="bf">Free cam</button><button id="bm2">Mode: Free flight</button><label style="white-space:nowrap">Wind km/h <input id="wk1" type="range" min="0" max="40" value="0" style="width:90px;vertical-align:middle" oninput="wk1v.textContent=this.value" onchange="this.blur()"> <b id="wk1v">0</b></label><label style="white-space:nowrap">Harshness % <input id="gs" type="range" min="0" max="100" value="30" style="width:90px;vertical-align:middle" oninput="gsv.textContent=this.value" onchange="this.blur()"> <b id="gsv">30</b></label><button id="bp">Plane: Trainer</button><button id="bv">Weather: Sunny</button><button id="bg" style="display:none">Set up controller</button><button id="bm">Mode 2</button><button id="bk">Controller</button><button id="bdet">Detail: Med</button><button id="bx">Reset</button><button id="bn">Menu</button><button id="bwk">Walk</button><button id="brd" style="display:none">Use radio</button><button id="bl" style="display:none">Launch here</button><button id="bh">Hand launch</button><label style="white-space:nowrap">Planes up <input id="np" type="range" min="0" max="8" value="0" style="width:90px;vertical-align:middle" oninput="npv.textContent=this.value" onchange="this.blur()"> <b id="npv">0</b></label><button id="brb">Streamers off</button><button id="bs">Sound on</button><label style="white-space:nowrap">Wind from ° <input id="wd" type="range" min="0" max="359" value="338" style="width:90px;vertical-align:middle" oninput="wdv.textContent=this.value" onchange="this.blur()"> <b id="wdv">338</b></label><label style="white-space:nowrap">Expo <input id="sn" type="range" min="0" max="100" value="50" style="width:110px;vertical-align:middle"> <b id="sv">50%</b> <canvas id="ec" width="44" height="44" style="position:static;vertical-align:middle;background:#0006;border-radius:4px"></canvas></label><button onclick="help.style.display=help.style.display=='block'?'none':'block'">Help</button><span id="hud"></span><canvas id="mg" width="440" height="170" style="position:static;width:220px;height:85px;pointer-events:none"></canvas></div>
 <div id="cp"></div><div id="msg"></div><div id="fpvhud"><div class="tl" id="fpvtl"></div><div class="tr" id="fpvtr"></div><div class="bl" id="fpvbl"></div><div class="br" id="fpvbr"></div><div class="cross"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="10" fill="none" stroke="#bdf3c8" stroke-width="1.6" opacity=".85"/><circle cx="22" cy="22" r="1.6" fill="#bdf3c8"/><line x1="22" y1="0" x2="22" y2="9" stroke="#bdf3c8" stroke-width="1.6"/><line x1="22" y1="35" x2="22" y2="44" stroke="#bdf3c8" stroke-width="1.6"/><line x1="0" y1="22" x2="9" y2="22" stroke="#bdf3c8" stroke-width="1.6"/><line x1="35" y1="22" x2="44" y2="22" stroke="#bdf3c8" stroke-width="1.6"/></svg></div></div><canvas id="fpvstatic"></canvas><div id="fpvvig"></div><div id="help" onclick="this.style.display='none'"><b>Flying at MadMac</b><br>Take off: line up on the red strip, add throttle smoothly, ease back.<br>Land: throttle low, keep the wings level, flare just above the ground.<br>Mode button swaps throttle and elevator. Expo softens the stick centre.<br>Wind and Harshness sliders set the day. Mode: picks a challenge.<br>R resets, C changes view. Tap to close.</div>
@@ -249,7 +260,7 @@ for(const[x,z]of[[-3,-15],[0,-15.4],[34,9]])add(new T.TorusGeometry(.42,.16,12,2
 {const sph=[],cyl=[],o=new T.Object3D(),base=new T.Matrix4();
 const put=(l,c,x,y,z,sx,sy,sz,rz=0,rx=0)=>{o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.scale.set(sx,sy,sz);o.updateMatrix();l.push([base.clone().multiply(o.matrix),c])};
 const at=(x,z,a)=>{o.position.set(x,0,z);o.rotation.set(0,a,0);o.scale.set(1,1,1);o.updateMatrix();base.copy(o.matrix)};
-function cow(x,z,c,p){at(x,z,R(0,6.3));const g=Math.random()<.6,hx=g?1.5:1.55,hy=g?.55:1.55;
+function cow(x,z,c,p){(window.cowAt||(window.cowAt=[])).push([x,z]);at(x,z,R(0,6.3));const g=Math.random()<.6,hx=g?1.5:1.55,hy=g?.55:1.55;
 put(sph,c,0,1.08,0,.95,.6,.46);put(sph,c,.55,1.13,0,.55,.62,.43);put(sph,c,-.6,1.14,0,.52,.6,.45);put(sph,c,-.1,.9,0,.8,.48,.44);
 put(cyl,c,1.15,(1.25+hy)/2,0,.2,Math.hypot(.6,1.25-hy),.17,g?-2.35:-1.0);put(sph,c,hx,hy,0,.3,.22,.19,g?-.9:-.25);put(sph,p,hx+.2,hy-(g?.2:.08),0,.16,.12,.14);
 for(const k of[-1,1]){put(sph,c,hx-.12,hy+.16,k*.26,.06,.05,.15);put(cyl,0xd8cdb0,hx-.04,hy+.25,k*.13,.028,.2,.028,0,k*.5);put(sph,0x050505,hx+.1,hy+.06,k*.17,.03,.03,.02);
@@ -312,7 +323,7 @@ const legs=[],arms=[];for(const k of[-1,1]){const hip=grp(0,.93,k*.095,g),knee=g
 const sh=grp(0,1.41,k*.225,g),el=grp(0,-.29,0,sh);ball(.072,plaid,0,0,0,sh);cy(.062,.048,.29,plaid,0,-.145,0,sh);ball(.047,plaid,0,0,0,el);cy(.044,.03,.26,sk,0,-.13,0,el);ball(.038,sk,0,-.285,0,el).scale.set(1,1.3,.6);arms.push([sh,el]);sh.rotation.x=-k*.08}
 const radio=grp(.3,1.12,0,g);box(.09,.07,.22,0x222428,0,0,0,radio);box(.05,.01,.1,0xb9bec4,0,.042,0,radio);for(const k of[-1,1])cy(.006,.008,.05,dk,-.01,.06,k*.07,radio);cy(.004,.004,.2,dk,.07,.11,0,radio).rotation.z=-.7;
 g.position.set(x,0,z);g.rotation.y=a;sc.add(g);return{g,legs,arms,radio,hd,home:[x,z],tx:x,tz:z,wait:R(1,8),t:0,a}}
-const crew=[[0x7a2230,-12,11,1.6],[0x1d3a6b,3,11.6,1.4],[0x39503a,19,12,1.9],[0x8a8f96,1,19,-1.2],[0x222222,-20,21,.5],[0xd8701a,8,9,1.6],[0x10807a,-4,9,1.6],[0x6a3d7a,13,9.5,1.6]].map(q=>walker(...q));
+const crew=[]; // people in the pits removed;
 function walk(dt){crew.forEach((c,i)=>{const p=c.g.position;
 if(i==5){[c.tx,c.tz]=dead?[me.position.x-.6,me.position.z]:c.home}else if(i>5){if(Math.hypot(c.tx-p.x,c.tz-p.z)<.3){c.wait-=dt;if(c.wait<0){c.wait=R(4,14);[c.tx,c.tz]=Math.random()<.4?c.home:[R(-55,45),-R(9,45)]}}}
 const dx=c.tx-p.x,dz=c.tz-p.z,d=Math.hypot(dx,dz),go=d>.3;if(go){const v=Math.min(d,dt*(i==5?3.2:1.3));p.x+=dx/d*v;p.z+=dz/d*v;c.g.rotation.y=Math.atan2(-dz,dx);c.t+=v*3.6}else if(i<5||i==5&&!dead)c.g.rotation.y=c.a;
@@ -506,13 +517,18 @@ const n=ac.createBufferSource();n.buffer=bf;const bp=ac.createBiquadFilter();bp.
 const ng=ac.createGain();ng.gain.value=.5*amt;n.connect(bp).connect(ng).connect(ac.destination);n.start(t);
 const th=ac.createOscillator(),tg=ac.createGain();th.type='triangle';th.frequency.setValueAtTime(140,t);th.frequency.exponentialRampToValueAtTime(35,t+.22);
 tg.gain.setValueAtTime(.6*amt,t);tg.gain.exponentialRampToValueAtTime(.001,t+.3);th.connect(tg).connect(ac.destination);th.start(t);th.stop(t+.32);n.stop(t+.3)}
+const dustPool=[];let dustAt=0;
+function puff(x,y,z,n,s){for(let i=0;i<n;i++){let o=dustPool[dustAt];if(!o){o=dustPool[dustAt]=new T.Sprite(new T.SpriteMaterial({map:dt0,transparent:true,depthWrite:false}));o.v=V(0,0,0);sc.add(o)}dustAt=(dustAt+1)%48;
+o.position.set(x+R(-.15,.15)*s,y,z+R(-.15,.15)*s);o.v.set(R(-.25,.25),R(.08,.3),R(-.25,.25));o.scale.setScalar(R(.08,.16)*s);o.material.opacity=.5;o.visible=true}}
+function dustStep(dt){for(const o of dustPool){if(!o.visible)continue;o.position.addScaledVector(o.v,dt);o.scale.addScalar(dt*.15);o.material.opacity-=dt*.55;if(o.material.opacity<=0)o.visible=false}
+const cowAt=window.cowAt||[];if(!lark&&cowAt.length&&Math.random()<dt*5){const c=cowAt[Math.random()*cowAt.length|0];puff(c[0]+R(-.7,.7),.15,c[1]+R(-.5,.5),3,3)}}
 function crash(why){const sp=vel.length();crashSound(sp);dead=true;msg=`${why} ${Math.round(sp*3.6)} km/h. Tap Reset.`;me.updateMatrixWorld(true);const hard=C(sp/14,.2,.7);
 const fling=(o,pw)=>{o.v=vel.clone().multiplyScalar(R(.1,.3)).add(V(R(-1,1),R(.3,1.4),R(-1,1)).multiplyScalar(pw));o.s=V(R(-4,4),R(-4,4),R(-4,4)).multiplyScalar(pw*.35);sc.add(o);bits.push(o)};
 const solid=why.includes('tree')||why.includes('shed');if(solid)vel.multiplyScalar(-.22);
 if(!solid&&sp<9){const pr=me.prop.clone();me.prop.getWorldPosition(pr.position);me.prop.visible=false;hid.push(me.prop);fling(pr,.5);me.rotateX(-.55);me.position.y=H(me.position.x,me.position.z)+.27;msg=`Nosed over, prop broken. ${Math.round(sp*3.6)} km/h. Tap Reset.`;return}
 me.children.forEach(c=>{if(!c.visible)return;const o=c.clone();c.getWorldPosition(o.position);c.getWorldQuaternion(o.quaternion);const big=c.geometry&&c.geometry.attributes.position.count>300;fling(o,big?hard*.45:hard)});me.visible=false;
 for(let i=0;i<10*hard;i++){const o=box(R(.01,.09),R(.004,.02),R(.01,.06),i%2?0xf4f4f0:TY[pi][1],me.position.x,me.position.y+.1,me.position.z);fling(o,hard)}
-for(let i=0;i<20;i++){const o=new T.Sprite(new T.SpriteMaterial({map:dt0,depthWrite:false}));o.position.copy(me.position);o.dust=1;o.v=V(R(-1,1),R(.1,.8),R(-1,1));o.scale.setScalar(R(.2,.5)*hard);sc.add(o);bits.push(o)}
+puff(me.position.x,me.position.y,me.position.z,8+Math.round(10*hard),1+hard)
 if(vol){osc.frequency.value=40;vol.gain.value=.12;const n=ac.createBufferSource(),bf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate),d=bf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*.14))*(Math.random()<.5?1:.3);n.buffer=bf;const g=ac.createGain();g.gain.value=.7*hard;n.connect(g).connect(ac.destination);n.start()}
 for(let i=0;i<12*hard;i++){const o=box(R(.015,.05),R(.01,.03),R(.015,.05),0x6a3a20,me.position.x,.05,me.position.z);fling(o,hard*.8)}
 if(me.position.y<1.5){const o=new T.Mesh(new T.CircleGeometry(.45*hard,20),M(0x3a2012,{transparent:true,opacity:.65,depthWrite:false,polygonOffset:true,polygonOffsetUnits:-8}));o.rotation.set(-Math.PI/2,0,Math.atan2(-vel.z,vel.x));o.scale.x=2.6;o.position.set(me.position.x,.014,me.position.z);o.rest=true;sc.add(o);bits.push(o)}}
@@ -573,7 +589,7 @@ $('bw').onclick=()=>{windy=(windy+1)%3;$('bw').textContent='Wind: '+['off','bree
 let sm=[0,0,0];const gu=V(0,0,0);let tS=0,bat=1;
 // free camera: left stick or WASD moves, right stick, arrows or dragging looks, Q and E go down and up
 let free=false,drag=null,onFoot=false,radio=false;const roaming=()=>free||onFoot&&!radio;const fp=V(0,6,20),fa=[1.57,-.1];
-function roam(dt){const k=(a,b)=>(keys[b]?1:0)-(keys[a]?1:0),fast=keys.ShiftLeft?70:20,side=C(kn.lx+k('KeyA','KeyD'),-1,1),fwd=C(-kn.ly+k('KeyS','KeyW'),-1,1);
+function roam(dt){const k=(a,b)=>(keys[b]?1:0)-(keys[a]?1:0),fast=keys.ShiftLeft?70:20,side=C(kn.lx+k('ArrowLeft','ArrowRight'),-1,1),fwd=C(-kn.ly+k('ArrowDown','ArrowUp'),-1,1);
 fa[0]-=(kn.rx+k('ArrowLeft','ArrowRight'))*dt*1.8;fa[1]=C(fa[1]-(kn.ry+k('ArrowUp','ArrowDown'))*dt*1.3,-1.5,1.5);
 const d=V(0,0,-1).applyEuler(new T.Euler(fa[1],fa[0],0,'YXZ'));fp.addScaledVector(d,fwd*fast*dt).addScaledVector(V(Math.cos(fa[0]),0,-Math.sin(fa[0])),side*fast*dt);fp.y=C(fp.y+k('KeyQ','KeyE')*fast*dt,.4,500)}
 $('bf').onclick=()=>{if(onFoot)$('bwk').click();free=!free;$('bf').textContent=free?'Back to flying':'Free cam';if(free){fp.copy(cam.position);const d=cam.getWorldDirection(V(0,0,0));fa[0]=Math.atan2(-d.x,-d.z);fa[1]=Math.asin(C(d.y,-1,1));kn.lx=kn.rx=kn.ly=kn.ry=0}else{kn.lx=kn.rx=0;kn[TK()]=1-2*thr;kn[EK()]=0}show()};
@@ -585,7 +601,7 @@ if(free){roam(dt);return}
 if(onFoot&&!radio){stroll(dt);return}
 const k=(a,b)=>(keys[b]?1:0)-(keys[a]?1:0),dz=v=>Math.abs(v)<.08?0:v;
 const side=v=>Math.abs(v)<.2?0:(v-Math.sign(v)*.2)/.8;
-let rud=side(kn.lx)+k('KeyA','KeyD'),ail=side(kn.rx)+k('ArrowLeft','ArrowRight'),ele=kn[EK()]+k('ArrowUp','ArrowDown'),dth=k('KeyS','KeyW');
+const shf=keys.ShiftLeft||keys.ShiftRight?1:0,noSh=1-shf;let rud=side(kn.lx)+shf*k('ArrowLeft','ArrowRight'),ail=side(kn.rx)+noSh*k('ArrowLeft','ArrowRight'),ele=kn[EK()]+noSh*k('ArrowUp','ArrowDown'),dth=shf*k('ArrowDown','ArrowUp');
 if(cal)return;const g=pad();
 if(g){const std=g.mapping=='standard',m=std?(mode==1?[[3,-1],[0,1],[1,1],[2,1]]:[[1,-1],[0,1],[3,1],[2,1]]):[[2,1],[3,1],[1,1],[0,1]];const mm=cm||m,a=i=>dz((g.axes[(mm[i]||m[i])[0]]||0)*(mm[i]||m[i])[1]);rud+=a(1);ele+=a(2);ail+=a(3);if(cm?spring:std)dth+=a(0);else thr=C(tr9?((g.axes[mm[0][0]]||0)-tr9[0])/(tr9[1]-tr9[0]):((g.axes[mm[0][0]]||0)*mm[0][1]+1)/2,0,1);
 [[9,'bx'],[3,'bc']].forEach(([n,id])=>{const d=g.mapping=='standard'&&g.buttons[n]&&g.buttons[n].pressed;if(d&&!held[n])$(id).click();held[n]=d})}
@@ -686,7 +702,7 @@ let lt3=0;function radioDraw(now){tx0.visible=onFoot;if(!onFoot)return;const y=r
 // walking
 let yawR=0,down=0;const wp={x:0,z:11};
 const wv=[0,0,0,0];
-function stroll(dt){const k=(a,b)=>(keys[b]?1:0)-(keys[a]?1:0),sp=keys.ShiftLeft?8:3.2,side=C(kn.lx+k('KeyA','KeyD'),-1,1),fwd=C(-kn.ly+k('KeyS','KeyW'),-1,1);
+function stroll(dt){const k=(a,b)=>(keys[b]?1:0)-(keys[a]?1:0),sp=keys.ShiftLeft?8:3.2,side=C(kn.lx+k('ArrowLeft','ArrowRight'),-1,1),fwd=C(-kn.ly+k('ArrowDown','ArrowUp'),-1,1);
 [side,fwd,kn.rx+k('ArrowLeft','ArrowRight'),kn.ry+k('ArrowUp','ArrowDown')].forEach((v,i)=>wv[i]+=(v-wv[i])*Math.min(1,dt*8));
 fa[0]-=wv[2]*dt*1.8;fa[1]=C(fa[1]-wv[3]*dt*1.3,-1.5,1.2);
 wp.x+=(-Math.sin(fa[0])*wv[1]+Math.cos(fa[0])*wv[0])*sp*dt;wp.z+=(-Math.cos(fa[0])*wv[1]-Math.sin(fa[0])*wv[0])*sp*dt}
@@ -882,7 +898,7 @@ for(const[a,b,c,d]of[[570,920,622,975],[525,1255,568,1322],[543,1638,602,1692]])
 {const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');g.fillStyle='#17456b';g.fillRect(0,0,1024,512);g.fillStyle='#e8b53a';g.fillRect(0,385,1024,18);g.strokeStyle='#fff';g.lineWidth=14;g.strokeRect(24,24,976,464);g.fillStyle='#fff';g.textAlign='center';g.font='bold 170px sans-serif';g.fillText('LARK HILL',512,220);g.font='bold 58px sans-serif';g.fillText('Sportsplex · Port Kennedy WA',512,330);g.font='44px sans-serif';g.fillText('WALK AND THROW',512,460);
 const t=new T.CanvasTexture(c);t.anisotropy=8;const o=add(new T.PlaneGeometry(6,3),new T.MeshBasicMaterial({map:t}),-287,2.1,228,LH);o.rotation.y=-Math.PI/2;box(.12,3.2,6.2,0x2b3338,-286.9,2.1,228,LH);for(const u of[-2.6,2.6])box(.18,3.4,.18,0x50585e,-286.8,1.7,228+u,LH)}
 function swapPlaces(){const a=PL.splice(0,PL.length,...other[0]),b=INFO.splice(0,INFO.length,...other[1]);other=[a,b];while(tags.length<PL.length){const i=tags.length,e=document.createElement('button');e.className='tag';e.style.display='none';e.onclick=()=>go(i);$('tags').appendChild(e);tags.push(e)}PL.forEach((q,i)=>tags[i].textContent=q[0])}
-let other=[[['Front sign',-287,228,[-14,4,6]],['Throwing spot',0,6,[-9,5,-9]],['Picnic shelter',42,265,[-16,8,-18]],['Clubrooms',-136,132,[34,12,-22]],['Hockey pitch',-66,132,[30,22,40]],['Pond',-241,-237,[13,2.6,17]],['Trotting track',283,-740,[-46,9,34]]],
+let other=[[['Front sign',-287,228,[-301,4,234]],['Throwing spot',0,6,[-9,5,-3]],['Picnic shelter',42,265,[26,8,247]],['Clubrooms',-136,132,[-102,12,110]],['Hockey pitch',-66,132,[-36,22,172]],['Pond',-241,-237,[-186,30,-172]],['Trotting track',283,-740,[237,20,-706]]],
 ['Front sign: the entrance to Lark Hill off Warnbro Sound Avenue. The blue sign with the yellow stripe marks where the walk starts, so it is a good place to check the wind before you head out.','Throwing spot: open grass on the east side of the field, clear of the tree lines. Face into the breeze, hold the plane level and hand launch with a smooth push, then keep the wings level as it climbs away.','Picnic shelter: a flat roof on posts beside the red path. It gives shade and a place to sit between flights, and it is well clear of the throwing area.','Clubrooms: brick rooms with verandahs beside the pitches. A useful landmark for heading back towards the entrance after a flight.','Hockey pitch: the dark green synthetic field next to the clubrooms. Keep well clear of it when flying low, and watch for players and kids on the fence line.','Pond: at the northern end of the sportsplex, with reeds and grass around the edge. Wind can gust across the water, so watch the plane closely as it comes over.','Trotting track: the big oval far to the north-east, well beyond the main flying area. Use it as a distance marker, and do not fly out that far without a clear line of sight.']];
 // banksia and tuart bushland with grass trees, logs and wildflowers; sideline detail
 {const inst=(g,m,l)=>{const im=new T.InstancedMesh(g,m,l.length),d=new T.Object3D(),c=new T.Color();l.forEach((q,i)=>{d.position.set(q[0],q[1],q[2]);d.scale.set(q[3],q[4],q[5]);d.rotation.set(0,q[6],q[8]||0);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,c.set(q[7]))});im.frustumCulled=false;LH.add(im)};
@@ -1039,22 +1055,24 @@ const ws=+$('wk1').value;to(snd.air.f.frequency,250+ws*14);to(snd.air.g.gain,mut
 let bd=1e9;for(const d of bots)if(d.p.visible)bd=Math.min(bd,d.p.position.distanceTo(cam.position));to(snd.bot.o.frequency,150+Math.sin(t*.9)*12);to(snd.bot.g.gain,mute||ui||bd>400?0:C(3/(bd+5),0,.08));
 // magpie warbles and the odd cow
 }
-function scenery(now){motor();extras(now);const dt=Math.min(.05,(now-pt)/1000||0);pt=now;sky.material.uniforms.u.value=now*.000004;
+function scenery(now){motor();extras(now);const dt=Math.min(.05,(now-pt)/1000||0);pt=now;dustStep(dt);sky.material.uniforms.u.value=now*.000004;
 if(lark)train.visible=false;else if(run){train.visible=true;tx9+=24*dt;train.position.x=tx9;if(!horned&&tx9>-120){horned=true;if(!lark&&me.position.distanceTo(V(tx9,0,-306))<320)horn()}if(tx9>1100){run=false;train.visible=false;wait9=R(45,100)}}else if((wait9-=dt)<0){run=true;horned=false;tx9=-800;train.visible=true}
 for(const c of traffic){c.g.position.x+=c.d*c.v*dt;if(c.g.position.x*c.d>700)c.g.position.x=-700*c.d}
 const g=pad();$('cst').textContent=g?'Controller connected':'Controller: press any button on it to connect';}
-function menuCam(now){const dt=Math.min(.05,(now-mt)/1000||0);mt=now;tags.forEach(e=>e.style.display='none');if(!ui&&blend<=0)return;
+const pinSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');pinSvg.setAttribute('style','position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2');$('tags').prepend(pinSvg);
+function menuCam(now){document.body.classList.toggle('map',ui=='places');if(ui!='places'){pinSvg.innerHTML='';if(cam.view&&cam.view.enabled){cam.clearViewOffset()}}const dt=Math.min(.05,(now-mt)/1000||0);mt=now;if(ui!='places')tags.forEach(e=>{if(e.style.display!='none')e.style.display='none'});if(!ui&&blend<=0)return;
 if(ui){const tp=V(0,0,0),tl=V(0,0,0),m=me.position;
-if(ui=='title'){if(lark){tp.set(-297.5,2.6,228);tl.set(-287,1.9,228)}else{tp.set(-34,2.6,-1.5);tl.set(-34,1.9,9)}}else if(ui=='pick'){const a=now/5000;tp.set(m.x+Math.cos(a)*2.4,m.y+.8,m.z+Math.sin(a)*2.4);tl.copy(m)}else if(ui=='places'){if(lark){tp.set(260,520,520);tl.set(0,0,-160)}else{tp.set(40,260,200);tl.set(-20,0,-90)}}else{const q=PL[spot],o=V(...q[3]).sub(V(q[1],2,q[2])).applyAxisAngle(V(0,1,0),Math.sin(now/4200)*.3);tl.set(q[1],2,q[2]);tp.copy(tl).add(o);if(lark)for(const t of larkTrees){const dx=tp.x-t[0],dz=tp.z-t[1],d=Math.hypot(dx,dz)||.001,rad=2.8;if(d<rad){tp.x=t[0]+dx/d*rad;tp.z=t[1]+dz/d*rad}}}
-{const key=''+lark+ui+spot;if(key!=shot){if(lark||shot.startsWith('true')){if(!cutAt){cutAt=now+320;veil.style.transition='opacity .3s ease';veil.style.opacity=1}
+if(ui=='title'){if(lark){tp.set(-297.5,2.6,228);tl.set(-287,1.9,228)}else{tp.set(-34,2.6,-1.5);tl.set(-34,1.9,9)}}else if(ui=='pick'){const a=now/5000;tp.set(m.x+Math.cos(a)*2.4,m.y+.8,m.z+Math.sin(a)*2.4);tl.copy(m)}else if(ui=='places'){const xs=PL.map(q=>q[1]),zs=PL.map(q=>q[2]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,hw=(Math.max(...xs)-Math.min(...xs))/2+40,hd=(Math.max(...zs)-Math.min(...zs))/2+40,f=Math.max(.35,($('s2').getBoundingClientRect().top||innerHeight*.75)/innerHeight),D=Math.max(330,hw/(.4*cam.aspect),hd*1.75/f);tl.set(cx,0,cz);tp.set(cx,D*.8,cz+D*.6)}else{const q=PL[spot],o=V(...q[3]).sub(V(q[1],2,q[2])).applyAxisAngle(V(0,1,0),Math.sin(now/4200)*.3);tl.set(q[1],2,q[2]);tp.copy(tl).add(o);if(lark)for(const t of larkTrees){const dx=tp.x-t[0],dz=tp.z-t[1],d=Math.hypot(dx,dz)||.001,rad=2.8;if(d<rad){tp.x=t[0]+dx/d*rad;tp.z=t[1]+dz/d*rad}}}
+{const key=''+lark+ui+spot;if(key!=shot){if(lark||ui=='places'||shot.startsWith('true')){if(!cutAt){cutAt=now+320;veil.style.transition='opacity .3s ease';veil.style.opacity=1}
 if(now<cutAt)return;cutAt=0;cpos.copy(tp);clook.copy(tl);cv.set(0,0,0);lv.set(0,0,0);veil.style.transition='opacity .6s ease';veil.style.opacity=0}shot=key}}
-ease9(cpos,cv,tp,dt);ease9(clook,lv,tl,dt);cam.position.copy(cpos);cam.lookAt(clook);cam.fov=ui=='title'?Math.max(55,2*Math.atan(3/10.5/cam.aspect)*57.3):55;cam.updateProjectionMatrix();
+ease9(cpos,cv,tp,dt);ease9(clook,lv,tl,dt);cam.position.copy(cpos);cam.lookAt(clook);cam.fov=ui=='title'?Math.max(55,2*Math.atan(3/10.5/cam.aspect)*57.3):55;if(ui=='places'){const end=$('s2').getBoundingClientRect().top||innerHeight*.75;cam.setViewOffset(innerWidth,innerHeight,0,(innerHeight-end-30)/2,innerWidth,innerHeight)}else cam.clearViewOffset();cam.updateProjectionMatrix();
 me.visible=ui=='pick';crew.forEach(c=>c.g.visible=ui!='title');
-if(ui=='places'){cam.updateMatrixWorld();const raw=PL.map((q,i)=>({i,v:V(q[1],9,q[2]).project(cam)})).sort((a,b)=>a.v.z-b.v.z),placed=[];
-raw.forEach(({i,v})=>{if(v.z>=1){tags[i].style.display='none';return}tags[i].style.display='';
-let x=C((v.x+1)/2*innerWidth,55,innerWidth-55),y=C((1-v.y)/2*innerHeight,96,innerHeight-170);const w=tags[i].offsetWidth||130,h=38;
-for(let n=0;n<14&&placed.some(p=>Math.abs(p.x-x)<(p.w+w)/2+12&&Math.abs(p.y-y)<h);n++)y-=h+8;
-placed.push({x,y,w});tags[i].style.left=x+'px';tags[i].style.top=y+'px'})}}
+if(ui=='places'){cam.updateMatrixWorld();const placed=[],end=($('s2').getBoundingClientRect().top||innerHeight*.75)-6;let pins='';
+PL.map((q,i)=>({i,v:V(q[1],1,q[2]).project(cam)})).sort((a,b)=>a.v.y-b.v.y).forEach(({i,v})=>{const e=tags[i],px=(v.x+1)/2*innerWidth,py=(1-v.y)/2*innerHeight;if(v.z>=1||px<0||px>innerWidth||py<0||py>end){e.style.display='none';return}if(e.style.display)e.style.display='';
+const w=e.offsetWidth||80,h=(e.offsetHeight||24)+3,x=C(px,w/2+4,innerWidth-w/2-4),y0=C(py-9,h,end);let y=y0;
+const free=y=>!placed.some(p=>Math.abs(p.x-x)<(p.w+w)/2+3&&Math.abs(p.y-y)<h);
+for(let n=1;n<12&&!free(y);n++){const u=C(y0-n*h,h,end),d=C(y0+n*h,h,end);if(free(u))y=u;else if(free(d))y=d}
+placed.push({x,y,w});e.style.left=x+'px';e.style.top=y+'px';if(Math.abs(y-y0)>2)pins+=`<line x1="${x}" y1="${y>py?y-h+3:y}" x2="${px}" y2="${py}" stroke="#fff" stroke-width="1.5"/>`;pins+=`<circle cx="${px}" cy="${py}" r="3.5" fill="#f4794a" stroke="#fff" stroke-width="1.5"/>`});pinSvg.innerHTML=pins}}
 else{blend-=dt*.55;const t=Math.max(0,blend),b=t*t*(3-2*t);cam.position.lerp(cpos,b);cam.lookAt(me.position.clone().lerp(clook,b));if(!dead)me.visible=true;crew.forEach(c=>c.g.visible=true)}}
 function spawn(hand){const walking=onFoot,yaw=walking?(radio?yawR:fa[0]):lark?0:1.5708*-1,fx=-Math.sin(yaw),fz=-Math.cos(yaw);
 const x=walking?wp.x+fx*1.5:hand?0:-55,z=walking?wp.z+fz*1.5:hand?6:0;reset();me.position.set(x,H(x,z)+(hand?1.8:.228),z);me.quaternion.setFromEuler(new T.Euler(hand?.14:0,yaw,0,'YXZ'));
@@ -1072,7 +1090,7 @@ const N=+$('np').value;bots.forEach((d,i)=>d.p.visible=i<N);pilots.forEach((q,i)
 for(const d of bots){const a=now/1000*d.v/d.r+d.o,x=Math.cos(a)*d.r*1.8+20,z=Math.sin(a)*d.r+d.z;d.p.position.set(x,d.h+Math.sin(a*2)*5,z);d.p.rotation.set(Math.cos(a*2)*.12,Math.atan2(Math.sin(a)*1.8,-Math.cos(a)),-.55,'YXZ');d.p.prop.rotation.z+=1.4;const k=Math.sin(a*3);d.p.ctl.a[0].rotation.x=.15+k*.1;d.p.ctl.a[1].rotation.x=-.15-k*.1;for(const q of d.p.ctl.e)q.rotation.x=-.12}
 clouds.rotation.y=now*.000006;
 stream(now);radioDraw(now);
-const p=me.position;motorNow();gauges(now);me.prop.rotation.z+=rpm/6500;{const sp=$('wk1').value/3.6,g=$('gs').value/100,a=(+$('wd').value+(Math.sin(now/14000)*25+Math.sin(now/4300)*9)*g)*.017453;sock.rotation.set(0,Math.atan2(Math.sin(a),-Math.cos(a))+Math.sin(now/300)*.06*g,0,'YXZ');const w=C(sp/7,0,1),lim=1-w;let px=.05,py=0;sock.children.forEach((q,i)=>{const bend=-Math.min(1.55,lim*(.45+i*.15))+Math.sin(now/160-i*.5)*.09*C(sp/5,0,1)*(i/9),len=.2*(1-lim*(.12+.14*(i%2))),dx=Math.cos(bend)*len,dy=Math.sin(bend)*len;
+const p=me.position;if(!dead&&p.y<.35&&vel.length()>3&&Math.random()<.2)puff(p.x,.05,p.z,1,.8);motorNow();me.prop.rotation.z+=rpm/6500;{const sp=$('wk1').value/3.6,g=$('gs').value/100,a=(+$('wd').value+(Math.sin(now/14000)*25+Math.sin(now/4300)*9)*g)*.017453;sock.rotation.set(0,Math.atan2(Math.sin(a),-Math.cos(a))+Math.sin(now/300)*.06*g,0,'YXZ');const w=C(sp/7,0,1),lim=1-w;let px=.05,py=0;sock.children.forEach((q,i)=>{const bend=-Math.min(1.55,lim*(.45+i*.15))+Math.sin(now/160-i*.5)*.09*C(sp/5,0,1)*(i/9),len=.2*(1-lim*(.12+.14*(i%2))),dx=Math.cos(bend)*len,dy=Math.sin(bend)*len;
 q.position.set(px+dx/2,py+dy/2,lim*Math.sin(i*2.3)*.07);q.rotation.set(lim*Math.sin(i*1.7)*.25,0,-Math.PI/2+bend);q.scale.set(1-lim*(i%2?.45:.1),len/.2,1-lim*(i%2?.1:.5));px+=dx;py+=dy})}
 if(osc){osc.frequency.value=60+thr*260;vol.gain.value=dead||thr<.02?0:(.03+thr*.07)*C(30/(cam.position.distanceTo(p)+15),.15,1)}
 sun.position.set(p.x+40,p.y+80,p.z+30);sun.target.position.copy(p);
@@ -1158,12 +1176,12 @@ reset();requestAnimationFrame(loop);
 // more life out on the paddocks, and call-outs for your aerobatics
 const EX=new T.Group();sc.add(EX);
 const ex=(g,m,x,y,z,p=EX)=>add(g,m,x,y,z,p),ball=new T.SphereGeometry(1,12,9),oval=(c,x,y,z,sx,sy,sz,p)=>{const o=ex(ball,M(c),x,y,z,p);o.scale.set(sx,sy,sz);return o};
-const roos=[0,1,2,3,4,5,6].map(i=>{const g=new T.Group();EX.add(g);const k=i>4?.65:1;g.scale.setScalar(k);
+const roos=[].map(i=>{const g=new T.Group();EX.add(g);const k=i>4?.65:1;g.scale.setScalar(k);
 oval(0x9a7350,0,.8,0,.42,.3,.22,g).rotation.z=.55;oval(0x9a7350,.42,1.22,0,.17,.13,.11,g);oval(0x7a5a3e,.57,1.18,0,.08,.06,.06,g);for(const z of[-.08,.08])oval(0x7a5a3e,.36,1.41,z,.035,.13,.03,g);
 for(const z of[-.16,.16]){oval(0x8a6644,-.14,.55,z,.2,.25,.09,g);oval(0x7a5a3e,.02,.09,z,.26,.07,.05,g);box(.05,.4,.05,0x7a5a3e,-.05,.28,z,g);box(.04,.34,.04,0x8a6644,.34,.72,z,g).rotation.z=.5}
 const t9=box(1,.1,.1,0x8a6644,-.7,.38,0,g);t9.rotation.z=.45;return{g,x:R(-200,200),z:-R(70,200),a:R(0,6),o:R(0,6),rest:R(2,9)}});
 const galahs=[...Array(22)].map((_,i)=>{const g=new T.Group();EX.add(g);oval(0xd8607e,0,0,0,.2,.08,.09,g);oval(0xcfd0d4,.18,.03,0,.07,.06,.06,g);const w=[-1,1].map(k=>{const q=new T.Group();g.add(q);box(.14,.012,.34,0x8e9298,0,0,k*.18,q);return q});return{g,w,o:i*.7,dx:R(-6,6),dy:R(-2,2),dz:R(-6,6)}});
-const balloon=new T.Group();EX.add(balloon);{const c=[0xd8322a,0xf2c22a,0x1f5fb0,0xf4f0e6];for(let i=0;i<16;i++){const q=ex(new T.SphereGeometry(9,4,20,i*.3927,.3927),M(c[i%4],{side:2}),0,0,0,balloon);q.scale.y=1.15}
+const balloon=new T.Group();balloon.visible=false;EX.add(balloon);{const c=[0xd8322a,0xf2c22a,0x1f5fb0,0xf4f0e6];for(let i=0;i<16;i++){const q=ex(new T.SphereGeometry(9,4,20,i*.3927,.3927),M(c[i%4],{side:2}),0,0,0,balloon);q.scale.y=1.15}
 ex(new T.CylinderGeometry(3.4,1.4,4,20,1,true),M(0xd8322a,{side:2}),0,-11,0,balloon);box(2,1.5,2,0x7a5a34,0,-15.5,0,balloon);for(const x of[-.9,.9])for(const z of[-.9,.9])box(.08,2.6,.08,0x333333,x,-13.6,z,balloon)}
 // round hay bales and a farmhouse with a verandah
 for(let i=0;i<40;i++){const x=R(120,420),z=R(140,420);ex(new T.CylinderGeometry(.75,.75,1.3,20),M(0xc9a752),x,.72,z).rotation.z=Math.PI/2;for(const q of[-.4,0,.4])ex(new T.TorusGeometry(.76,.025,6,24),M(0x8f7636),x+q,.72,z).rotation.y=Math.PI/2}
